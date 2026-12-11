@@ -1,4 +1,5 @@
 package com.example.springbootapp.controller;
+import com.example.springbootapp.auth.OAuthReturnSupport;
 import com.example.springbootapp.auth.SessionAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -36,12 +37,17 @@ public class NaverAuthController {
     private String tokenUrl;
     @Value("${naver.userinfo-url:https://openapi.naver.com/v1/nid/me}")
     private String userInfoUrl;
+    @Value("${app.oauth.spa-test-url:http://127.0.0.1:5180/pages/authentication/social-test}")
+    private String spaTestUrl;
     private final SessionAuthService sessionAuthService;
     public NaverAuthController(SessionAuthService sessionAuthService) {
         this.sessionAuthService = sessionAuthService;
     }
     @GetMapping("/login")
-    public String login(HttpServletRequest request) {
+    public String login(
+            @RequestParam(required = false) String returnTo,
+            HttpServletRequest request) {
+        OAuthReturnSupport.storeReturnTo(request, returnTo != null ? returnTo : spaTestUrl);
         String safeAuthorizeUrl = requireProperty(authorizeUrl, "naver.authorize-url");
         String safeClientId = requireProperty(clientId, "naver.client-id");
         String safeRedirectUri = requireProperty(redirectUri, "naver.redirect-uri");
@@ -133,6 +139,12 @@ public class NaverAuthController {
         HttpSession session = request.getSession(true);
         sessionAuthService.loginFromNaver(session, naverBody, request);
         session.removeAttribute("naver_oauth_state");
+        String returnTo = OAuthReturnSupport.takeReturnTo(session);
+        if (returnTo != null && !returnTo.isBlank()) {
+            return "redirect:" + OAuthReturnSupport.appendQuery(
+                    OAuthReturnSupport.appendQuery(returnTo, "provider", "naver"),
+                    "result", "ok");
+        }
         return "redirect:/";
     }
     private static @NonNull String requireProperty(String value, String key) {

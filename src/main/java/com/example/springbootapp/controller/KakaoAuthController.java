@@ -1,4 +1,5 @@
 package com.example.springbootapp.controller;
+import com.example.springbootapp.auth.OAuthReturnSupport;
 import com.example.springbootapp.auth.SessionAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -39,12 +40,17 @@ public class KakaoAuthController {
     private String userInfoUrl;
     @Value("${kakao.client-secret:}")
     private String clientSecret;
+    @Value("${app.oauth.spa-test-url:http://127.0.0.1:5180/pages/authentication/social-test}")
+    private String spaTestUrl;
     private final SessionAuthService sessionAuthService;
     public KakaoAuthController(SessionAuthService sessionAuthService) {
         this.sessionAuthService = sessionAuthService;
     }
     @GetMapping("/login")
-    public String login(HttpServletRequest request) {
+    public String login(
+            @RequestParam(required = false) String returnTo,
+            HttpServletRequest request) {
+        OAuthReturnSupport.storeReturnTo(request, returnTo != null ? returnTo : spaTestUrl);
         String safeAuthorizeUrl = requireProperty(authorizeUrl, "kakao.authorize-url");
         String safeClientId = requireProperty(clientId, "kakao.client-id");
         String safeRedirectUri = requireProperty(redirectUri, "kakao.redirect-uri");
@@ -125,6 +131,12 @@ public class KakaoAuthController {
         HttpSession session = request.getSession(true);
         sessionAuthService.loginFromKakao(session, kakaoUser, request);
         session.removeAttribute("kakao_oauth_state");
+        String returnTo = OAuthReturnSupport.takeReturnTo(session);
+        if (returnTo != null && !returnTo.isBlank()) {
+            return "redirect:" + OAuthReturnSupport.appendQuery(
+                    OAuthReturnSupport.appendQuery(returnTo, "provider", "kakao"),
+                    "result", "ok");
+        }
         model.addAttribute("code", code);
         model.addAttribute("response", responseSummary);
         return "pages/authentication/simple/kakao-callback";

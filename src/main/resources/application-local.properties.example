@@ -1,22 +1,37 @@
-# 이 파일을 application-local.properties 로 복사한 뒤 REST API 키를 입력하세요.
-# (또는 기존 application-local.properties 맨 아래에 아래 블록만 추가)
+# 이 파일을 application-local.properties 로 복사한 뒤 키를 입력하세요.
 #
-# developers.kakao.com → 내 애플리케이션 → 앱 키 → REST API 키
-# 플랫폼 → Web → 사이트 도메인에 http://localhost:8081 등록
+# --- 카카오 ---
 kakao.client-id=발급받은_REST_API_키
-# 카카오맵 JS — REST API 키와 다른 JavaScript 키 (맵 화면용)
-# kakao.javascript-key=발급받은_JavaScript_키
+kakao.redirect-uri=http://localhost:8082/auth/kakao/callback
 kakao.local.mock-enabled=false
-# developers.kakao.com → 제품 설정 → 지도(OPEN_MAP_AND_LOCAL) ON
-# → 플랫폼 키 → JavaScript 키 → JavaScript SDK 도메인 (줄바꿈으로 각각 등록):
-#   http://localhost:8081
-#   http://127.0.0.1:8081
-# 브라우저 주소창이 127.0.0.1 이면 localhost만 등록해도 맵이 안 뜹니다.
-# kakao.local.fallback-mock-on-local-disabled=false
 
-# --- KG이니시스 테스트 결제창 (가맹점 계약 후 sign-key 교체) ---
-# payment.inicis.mock-enabled=false
-# payment.inicis.mid=INIpayTest
-# payment.inicis.sign-key=발급받은_signKey
-# payment.inicis.std-pay-js-url=https://stgstdpay.inicis.com/stdjs/INIStdPay.js
-# payment.inicis.base-url=http://localhost:8081
+# --- 네이버 ---
+naver.client-id=발급받은_네이버_CLIENT_ID
+naver.client-secret=발급받은_네이버_CLIENT_SECRET
+naver.redirect-uri=http://localhost:8082/auth/naver/callback
+
+# --- 구글 ---
+google.client-id=발급받은_구글_CLIENT_ID
+google.client-secret=발급받은_구글_CLIENT_SECRET
+google.redirect-uri=http://localhost:8082/auth/google/callback
+
+# --- 페이스북 (developers.facebook.com) ---
+# Valid OAuth Redirect URIs: http://localhost:8082/auth/facebook/callback
+facebook.client-id=발급받은_페이스북_APP_ID
+facebook.client-secret=발급받은_페이스북_APP_SECRET
+facebook.redirect-uri=http://localhost:8082/auth/facebook/callback
+
+# --- 인스타그램 (Meta 앱 Instagram 제품) ---
+# Valid OAuth Redirect URIs: http://localhost:8082/auth/instagram/callback
+instagram.client-id=발급받은_인스타그램_APP_ID
+instagram.client-secret=발급받은_인스타그램_APP_SECRET
+instagram.redirect-uri=http://localhost:8082/auth/instagram/callback
+
+# --- X (developer.x.com · OAuth 2.0) ---
+# Callback URI: http://localhost:8082/auth/x/callback
+x.client-id=발급받은_X_CLIENT_ID
+# Confidential 클라이언트면 secret 설정 (Public+PKCE 만 쓰면 비워도 됨)
+# x.client-secret=발급받은_X_CLIENT_SECRET
+x.redirect-uri=http://localhost:8082/auth/x/callback
+
+app.oauth.spa-test-url=http://127.0.0.1:5180/sns-test

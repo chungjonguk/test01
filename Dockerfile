@@ -28,7 +28,7 @@ COPY --from=build /build/target/*.jar /app/app.jar
 # 로그 / NAS 저장소 디렉터리 (compose에서 볼륨 마운트)
 RUN mkdir -p /app/logs /data/nas-storage/printmall
 
-EXPOSE 8081
+EXPOSE 8082
 
 # docker 프로필 + UTF-8/한국어 로케일
 ENV SPRING_PROFILES_ACTIVE=docker

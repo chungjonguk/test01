@@ -37,7 +37,7 @@ services:
       RRNO_CRYPTO_SECRET_KEY: ${RRNO_CRYPTO_SECRET_KEY:-abcdefghijklmnopqrstuvwxyz123456}
       TZ: Asia/Seoul
     ports:
-      - "8081:8081"
+      - "8082:8082"
     volumes:
       - nas-storage:/data/nas-storage/printmall
       - app-logs:/app/logs

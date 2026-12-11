@@ -1,0 +1,42 @@
+# Requires an Ingress Controller (e.g. ingress-nginx).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: printmall
+  namespace: printmall
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: printmall.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: printmall-backend
+                port:
+                  number: 8082
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: printmall-backend
+                port:
+                  number: 8082
+          - path: /uploads
+            pathType: Prefix
+            backend:
+              service:
+                name: printmall-backend
+                port:
+                  number: 8082
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: printmall-frontend
+                port:
+                  number: 80

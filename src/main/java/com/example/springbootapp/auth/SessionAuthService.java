@@ -117,6 +117,18 @@ public class SessionAuthService {
         establishSession(session, loginSession);
         userAccessLogService.recordLoginSession(request, loginSession);
     }
+    /**
+     * 구글 로그인 사용자 정보로 세션을 생성하고 접속 이력을 기록한다.
+     */
+    public void loginFromGoogle(HttpSession session, Map<String, Object> googleUser, HttpServletRequest request) {
+        LoginSession loginSession = new LoginSession();
+        loginSession.setUserId(resolveGoogleUserId(googleUser));
+        loginSession.setUserName(resolveGoogleDisplayName(googleUser));
+        loginSession.setEmail(resolveGoogleEmail(googleUser));
+        loginSession.setLoginType("GOOGLE");
+        establishSession(session, loginSession);
+        userAccessLogService.recordLoginSession(request, loginSession);
+    }
     private void establishSession(HttpSession session, LoginSession loginSession) {
         loginSession.setLoginAt(LocalDateTime.now());
         if (loginSession.getUserId() != null) {
@@ -323,5 +335,80 @@ public class SessionAuthService {
             return email.toString();
         }
         return null;
+    }
+    public static String resolveGoogleUserId(Map<String, Object> googleUser) {
+        if (googleUser == null || googleUser.get("sub") == null) {
+            return "google:unknown";
+        }
+        return "google:" + googleUser.get("sub");
+    }
+    public static String resolveGoogleDisplayName(Map<String, Object> googleUser) {
+        if (googleUser == null) {
+            return "구글 사용자";
+        }
+        Object name = googleUser.get("name");
+        if (name != null && !name.toString().isBlank()) {
+            return name.toString();
+        }
+        Object email = googleUser.get("email");
+        if (email != null && !email.toString().isBlank()) {
+            return email.toString();
+        }
+        Object sub = googleUser.get("sub");
+        return sub != null ? "구글 " + sub : "구글 사용자";
+    }
+    public static String resolveGoogleEmail(Map<String, Object> googleUser) {
+        if (googleUser == null) {
+            return null;
+        }
+        Object email = googleUser.get("email");
+        if (email != null && !email.toString().isBlank()) {
+            return email.toString();
+        }
+        return null;
+    }
+
+    public void loginFromFacebook(HttpSession session, Map<String, Object> fbUser, HttpServletRequest request) {
+        LoginSession loginSession = new LoginSession();
+        Object id = fbUser != null ? fbUser.get("id") : null;
+        loginSession.setUserId(id != null ? "facebook:" + id : "facebook:unknown");
+        Object name = fbUser != null ? fbUser.get("name") : null;
+        loginSession.setUserName(name != null && !name.toString().isBlank() ? name.toString() : "페이스북 사용자");
+        Object email = fbUser != null ? fbUser.get("email") : null;
+        loginSession.setEmail(email != null && !email.toString().isBlank() ? email.toString() : null);
+        loginSession.setLoginType("FACEBOOK");
+        establishSession(session, loginSession);
+        userAccessLogService.recordLoginSession(request, loginSession);
+    }
+
+    public void loginFromInstagram(HttpSession session, Map<String, Object> igUser, HttpServletRequest request) {
+        LoginSession loginSession = new LoginSession();
+        Object id = igUser != null ? igUser.get("id") : null;
+        loginSession.setUserId(id != null ? "instagram:" + id : "instagram:unknown");
+        Object username = igUser != null ? igUser.get("username") : null;
+        loginSession.setUserName(username != null && !username.toString().isBlank() ? username.toString() : "인스타그램 사용자");
+        loginSession.setEmail(null);
+        loginSession.setLoginType("INSTAGRAM");
+        establishSession(session, loginSession);
+        userAccessLogService.recordLoginSession(request, loginSession);
+    }
+
+    public void loginFromX(HttpSession session, Map<String, Object> xUser, HttpServletRequest request) {
+        LoginSession loginSession = new LoginSession();
+        Object id = xUser != null ? xUser.get("id") : null;
+        loginSession.setUserId(id != null ? "x:" + id : "x:unknown");
+        Object name = xUser != null ? xUser.get("name") : null;
+        Object username = xUser != null ? xUser.get("username") : null;
+        if (name != null && !name.toString().isBlank()) {
+            loginSession.setUserName(name.toString());
+        } else if (username != null && !username.toString().isBlank()) {
+            loginSession.setUserName("@" + username);
+        } else {
+            loginSession.setUserName("X 사용자");
+        }
+        loginSession.setEmail(null);
+        loginSession.setLoginType("X");
+        establishSession(session, loginSession);
+        userAccessLogService.recordLoginSession(request, loginSession);
     }
 }

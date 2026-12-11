@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: printmall-db
+  namespace: printmall
+type: Opaque
+stringData:
+  POSTGRES_DB: spring_boot_app
+  POSTGRES_USER: appuser
+  POSTGRES_PASSWORD: apppass
+  SPRING_DATASOURCE_URL: jdbc:postgresql://printmall-postgres:5432/spring_boot_app
+  SPRING_DATASOURCE_USERNAME: appuser
+  SPRING_DATASOURCE_PASSWORD: apppass
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: printmall-postgres-pvc
+  namespace: printmall
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: printmall-postgres
+  namespace: printmall
+  labels:
+    app: printmall-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: printmall-postgres
+  template:
+    metadata:
+      labels:
+        app: printmall-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: printmall-db
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "appuser", "-d", "spring_boot_app"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: printmall-postgres-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: printmall-postgres
+  namespace: printmall
+spec:
+  selector:
+    app: printmall-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

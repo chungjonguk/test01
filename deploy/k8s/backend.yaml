@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: printmall-nas-pvc
+  namespace: printmall
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: printmall-backend
+  namespace: printmall
+  labels:
+    app: printmall-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: printmall-backend
+  template:
+    metadata:
+      labels:
+        app: printmall-backend
+    spec:
+      containers:
+        - name: printmall-backend
+          image: ghcr.io/chungjonguk/printmall-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker
+            - name: SERVER_PORT
+              value: "8082"
+            - name: APP_STORAGE_NAS_BASE_PATH
+              value: /data/nas-storage/printmall
+            - name: TZ
+              value: Asia/Seoul
+          envFrom:
+            - secretRef:
+                name: printmall-db
+          volumeMounts:
+            - name: nas
+              mountPath: /data/nas-storage/printmall
+          readinessProbe:
+            httpGet:
+              path: /api/auth/status
+              port: 8082
+            initialDelaySeconds: 40
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/auth/status
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: nas
+          persistentVolumeClaim:
+            claimName: printmall-nas-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: printmall-backend
+  namespace: printmall
+spec:
+  selector:
+    app: printmall-backend
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082
